@@ -1,0 +1,7 @@
+{
+  "name": "northline-desk",
+  "private": true,
+  "scripts": {
+    "test": "npm test --prefix api && npm test --prefix web"
+  }
+}
