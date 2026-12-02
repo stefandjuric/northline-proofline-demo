@@ -1,13 +1,10 @@
 import type { Order, OrderDraft, OrderStatus } from "./types";
 
-export const REQUEST_TIMEOUT_MS = 8000;
-
 const STATUSES: readonly OrderStatus[] = ["open", "held", "packed"];
 
 export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
-    signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       Accept: "application/json",
       ...(init?.body ? { "Content-Type": "application/json" } : {}),

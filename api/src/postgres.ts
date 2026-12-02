@@ -64,8 +64,10 @@ export function createPostgresStore(pool: Pool): OrderStore {
 }
 
 export function createPool(databaseUrl: string, poolMax: number): Pool {
+  // Compose publishes Postgres to the host, so connect there instead of the service name.
+  const connectionString = databaseUrl.replace("@db:", "@127.0.0.1:");
   return new Pool({
-    connectionString: databaseUrl,
+    connectionString,
     max: poolMax,
   });
 }
