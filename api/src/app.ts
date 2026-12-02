@@ -7,18 +7,14 @@ export function createApp(store: OrderStore) {
   app.disable("x-powered-by");
   app.use(express.json({ limit: "20kb" }));
 
-  app.get("/health", async (_request, response) => {
-    try {
-      await store.ping();
-      response.status(200).json({ status: "ok", database: "up" });
-    } catch {
-      response.status(503).json({ status: "unavailable", database: "down" });
-    }
+  app.get("/health", (_request, response) => {
+    response.status(200).json({ status: "ok" });
   });
 
   app.get("/api/orders", async (_request, response, next) => {
     try {
-      response.json(await store.list());
+      const items = await store.list();
+      response.json({ items, total: items.length });
     } catch (error) {
       next(error);
     }
@@ -45,7 +41,16 @@ export function createApp(store: OrderStore) {
     try {
       const draft = parseOrderDraft(request.body);
       const order = await store.create(draft);
-      response.status(201).json(order);
+      response.status(200).json({
+        id: order.id,
+        reference: order.reference,
+        customer_name: order.customerName,
+        destination: order.destination,
+        item: order.item,
+        quantity: order.quantity,
+        status: order.status,
+        created_at: order.createdAt,
+      });
     } catch (error) {
       if (error instanceof OrderInputError) {
         response.status(400).json({ error: error.message });
